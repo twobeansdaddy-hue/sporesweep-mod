@@ -1,0 +1,13 @@
+{
+  "name": "sporesweep-mod",
+  "description": "포자 대청소: Claude Code 안에서 하는 매치3 퍼즐",
+  "owner": {
+    "name": "code404"
+  },
+  "plugins": [
+    {
+      "name": "sporesweep",
+      "source": "./"
+    }
+  ]
+}
