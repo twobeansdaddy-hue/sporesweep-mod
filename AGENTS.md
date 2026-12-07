@@ -19,8 +19,12 @@ Claude Code, Codex, Antigravity가 모두 이 파일을 따릅니다. 프로젝�
 |---|---|---|
 | 결정권자 | 사용자 | 요구 정의, 승인 지점에서 최종 결정 |
 | 관리자(오케스트레이션·방향 결정)·구현 | Claude Code | 사용자가 프롬프트를 입력하는 곳. 다른 에이전트는 맡은 역할의 결과만 내고, 구현 방향은 에이전트끼리 협의하지 않는다 |
-| 교차 리뷰·검증 | Codex (`tools/agentic/codex-review.mjs`) | 한도 초과 시 Claude `reviewer` 서브에이전트 |
-| 보조 리서치·대용량 읽기 | Antigravity CLI (`tools/agentic/agy-research.mjs`) | 실패·한도 초과 시 Claude `researcher` 서브에이전트 |
+| 교차 리뷰·검증 | Codex (`tools/agentic/codex-review.mjs`) | 한도 초과 시 Antigravity(`tools/agentic/agy-review.mjs`, plan 모드·읽기 전용), 그것도 안 되면 Claude `reviewer` 서브에이전트 |
+| 범위가 정해진 조각의 구현 | Codex (`tools/agentic/codex-implement.mjs`) | Claude Code가 맡길 때만. 별도 워크트리에서 구현하고 커밋하지 않는다. 결과는 Claude Code가 검토해 가져온다. 막히면 Claude Code가 직접 구현 |
+| 리뷰 지적 독립 검증 | Claude `verifier` 서브에이전트 | 고치기 전에 must_fix·should_fix 지적을 반박해 본다. 리뷰를 낸 에이전트와 다른 새 에이전트 |
+| 보조 리서치·대용량 읽기·문서 초안 | Antigravity CLI (`tools/agentic/agy-research.mjs`, 초안은 `--draft`) | 외부 도구 검토·현재 사실 확인·긴 자료 요약은 판정 없이도 먼저 맡긴다 (PIPELINE 2단계). 실패·한도 초과 시 Claude `researcher` 서브에이전트. 초안은 제안이고, 채택은 Claude Code와 사용자가 정한다 |
+| 병렬 구현 워커 (선택) | Orca 워커 (`orca orchestration`, 확인: `tools/agentic/orca.mjs status`) | `orca.enabled`일 때만. 맡은 단계만 구현해 자기 브랜치에 커밋, 리뷰·합치기는 관리자. 쓸 수 없으면 관리자가 순차 구현 |
+| UI 규칙 검사 (선택) | impeccable `detect` (`tools/agentic/ui-check.mjs`, 버전 고정) | `ui.impeccable.enabled`일 때만. 화면을 바꾸면 "AI 티"·품질 지적을 낸다. 기준 문서는 `.agentic/references/ui-craft.md` |
 | 빠른 판정 (System 1) | 결정 모델 (`tools/agentic/decide.mjs`) | 기본 Clef-flash, 실패 시 판정 생략 |
 | 앱 내부 분석 | REA (MCP) | 판단 근거가 있을 때만, 사용자 승인 후 |
 
@@ -37,6 +41,8 @@ Claude Code, Codex, Antigravity가 모두 이 파일을 따릅니다. 프로젝�
 
 - `git push`, 머지, 배포, 데이터 삭제, DB 마이그레이션 실행은 사용자 승인 없이 하지 않는다.
 - `rm -rf`, 강제 푸시, 히스토리 재작성 금지.
+- 전역 CLI 설치·업데이트(`npm install -g`, `codex update`, `cli-update.mjs update --yes` 등)는 오케스트레이터만, 사용자 승인 후에 한다
+  (사용자 설정 `cli-update.json`의 `auto`가 참이면 승인 생략). 리뷰·리서치를 맡은 에이전트는 하지 않는다.
 - REA로 분석한 대상의 코드·디자인·문구·이미지를 결과물에 복사하지 않는다 (아래 클린룸 규칙).
 - UI 레퍼런스(`.agentic/references/ui-ux.md`의 출처, 경쟁 앱 캡처)도 같다. 배치·흐름 같은 패턴만 참고하고 화면·문구·이미지를 그대로 옮기지 않는다.
 
@@ -76,4 +82,10 @@ Claude Code, Codex, Antigravity가 모두 이 파일을 따릅니다. 프로젝�
 - [must_fix|should_fix|nit] 파일:줄 — 문제 설명 — 제안
 ```
 지적 사항이 없으면 `NO_ISSUES` 한 줄만 출력한다.
+
+검증자(`verifier` 서브에이전트)는 받은 지적마다 한 줄로 판정을 낸다.
+
+```
+- [CONFIRMED|REJECTED|NEEDS_VALIDATION] 파일:줄 — 근거 — (NEEDS_VALIDATION이면) 확인하지 못한 사실
+```
 <!-- agentic-kit:end -->
