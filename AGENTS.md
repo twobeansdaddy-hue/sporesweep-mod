@@ -26,7 +26,7 @@ Claude Code, Codex, Antigravity가 모두 이 파일을 따릅니다. 프로젝�
 | 병렬 구현 워커 (선택) | Orca 워커 (`orca orchestration`, 확인: `tools/agentic/orca.mjs status`) | `orca.enabled`일 때만. 맡은 단계만 구현해 자기 브랜치에 커밋, 리뷰·합치기는 관리자. 쓸 수 없으면 관리자가 순차 구현 |
 | UI 규칙 검사 (선택) | impeccable `detect` (`tools/agentic/ui-check.mjs`, 버전 고정) | `ui.impeccable.enabled`일 때만. 화면을 바꾸면 "AI 티"·품질 지적을 낸다. 기준 문서는 `.agentic/references/ui-craft.md` |
 | 빠른 판정 (System 1) | 결정 모델 (`tools/agentic/decide.mjs`) | 기본 Clef-flash, 실패 시 판정 생략 |
-| 앱 내부 분석 | REA (MCP) | 판단 근거가 있을 때만, 사용자 승인 후 |
+| 앱 내부 분석 (선택) | REA (MCP) | `rea.enabled`일 때만. 판단 근거가 있을 때만, 사용자 승인 후 |
 
 ## 코드 규칙
 
@@ -39,7 +39,8 @@ Claude Code, Codex, Antigravity가 모두 이 파일을 따릅니다. 프로젝�
 
 ## 금지
 
-- `git push`, 머지, 배포, 데이터 삭제, DB 마이그레이션 실행은 사용자 승인 없이 하지 않는다.
+- 기본 브랜치(`main`·`master`)로의 push·머지, 배포, 데이터 삭제, DB 마이그레이션 실행은 사용자 승인 없이 하지 않는다.
+  작업 브랜치(`agentic/*`) push와 PR 열기는 오케스트레이터가 묻지 않고 해도 된다 (PR 머지는 승인 후).
 - `rm -rf`, 강제 푸시, 히스토리 재작성 금지.
 - 전역 CLI 설치·업데이트(`npm install -g`, `codex update`, `cli-update.mjs update --yes` 등)는 오케스트레이터만, 사용자 승인 후에 한다
   (사용자 설정 `cli-update.json`의 `auto`가 참이면 승인 생략). 리뷰·리서치를 맡은 에이전트는 하지 않는다.
